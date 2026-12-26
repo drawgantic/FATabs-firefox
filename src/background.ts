@@ -3,7 +3,12 @@ interface RequestBase {
 }
 
 interface RequestButton extends RequestBase {
-	src: string; filename: string;
+	src: string;
+	filename: string;
+}
+
+interface RequestFetch extends RequestBase {
+	url: string;
 }
 
 let running = false;
@@ -89,6 +94,10 @@ browser.runtime.onMessage.addListener((request: RequestBase) => {
 			void browser.downloads.download(
 				{ url: r.src, filename: r.filename, saveAs: false });
 			break;
+		}
+		case 'fetch': {
+			const r = request as RequestFetch;
+			return fetch(r.url).then((res) => res.url);
 		}
 		case 'left':
 			void browser.tabs.query({ active: true, currentWindow: true }).then((tab) => {

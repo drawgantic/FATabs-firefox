@@ -55,13 +55,16 @@ interface BskyProfile {
 		const handle = info ? info[1] : await fetch(get + did, { headers: headers })
 			.then((profile) => profile.json())
 			.then((json) => (json as BskyProfile).handle.split('.')[0]);
-		const getBlob = 'https://bsky.social/xrpc/com.atproto.sync.getBlob'
+		const get_blob = 'https://bsky.social/xrpc/com.atproto.sync.getBlob'
 			+ `?did=${did}&cid=${cid}`;
-		void fetch(getBlob, { headers: headers }).then((response) => {
-			const filename = `${handle}_${info ? info[2] : cid}.${idx}.0`;
-			void browser.runtime.sendMessage(
-				{ type: 'btn', src: response.url, filename: filename });
-		});
+		void browser.runtime.sendMessage({ type: 'fetch', url: get_blob })
+			.then((url) => {
+				const m_ext = url.match(/content-type=(?:image|video)%2F(\w+)/);
+				const ext = m_ext ? m_ext[1] : 'jpeg';
+				const filename = `${handle}_${info ? info[2] : cid}.${idx}.${ext}`;
+				void browser.runtime.sendMessage(
+					{ type: 'btn', src: url, filename: filename });
+			});
 	}
 
 	let img: HTMLImageElement | HTMLVideoElement;
